@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import logo from "./logo.png";
 
 export const navItems = [
   { href: "/clients", label: "取引先" },
@@ -26,9 +27,10 @@ export function SidebarNav({ pathname }: { pathname: string | null }) {
       className="w-48 shrink-0 border-r border-zinc-200 bg-zinc-50"
     >
       <p className="flex items-center gap-2 px-4 py-5 text-lg font-bold">
-        {/* 文字の「請求書管理」で名前が伝わるため、ロゴは装飾として読み上げない */}
-        <Image src="/logo.png" alt="" width={28} height={28} priority />
-        請求書管理
+        {/* 文字の「業務書類管理」で名前が伝わるため、ロゴは装飾として読み上げない。
+            画像を import すると URL に内容のハッシュが付き、差し替えたときに古い画像のキャッシュが使われない */}
+        <Image src={logo} alt="" width={28} height={28} priority />
+        業務書類管理
       </p>
       <ul>
         {navItems.map(({ href, label }) => {
