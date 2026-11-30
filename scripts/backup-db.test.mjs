@@ -16,7 +16,7 @@ afterEach(() => {
 function setup() {
   const dir = mkdtempSync(path.join(tmpdir(), "invoice-backup-"));
   dirs.push(dir);
-  const databasePath = path.join(dir, "data", "invoice-manager.db");
+  const databasePath = path.join(dir, "data", "business-document-manager.db");
   return { dir, databasePath, backupDir: path.join(dir, "data", "backups") };
 }
 
@@ -33,7 +33,7 @@ const at = (minute) => new Date(2026, 10, 27, 9, minute, 0);
 
 test("ファイル名は日時入りで、名前順が日時順になる", () => {
   expect(backupFileName(new Date(2026, 0, 5, 3, 4, 5))).toBe(
-    "invoice-manager-20260105-030405.db",
+    "business-document-manager-20260105-030405.db",
   );
 });
 
@@ -79,12 +79,12 @@ test("新しいものから3世代だけ残し、古いものは削除する", a
     removed.push(...result.removed);
   }
   expect(listBackups(backupDir)).toEqual([
-    "invoice-manager-20261127-090200.db",
-    "invoice-manager-20261127-090300.db",
-    "invoice-manager-20261127-090400.db",
+    "business-document-manager-20261127-090200.db",
+    "business-document-manager-20261127-090300.db",
+    "business-document-manager-20261127-090400.db",
   ]);
   expect(removed).toEqual([
-    "invoice-manager-20261127-090000.db",
-    "invoice-manager-20261127-090100.db",
+    "business-document-manager-20261127-090000.db",
+    "business-document-manager-20261127-090100.db",
   ]);
 });

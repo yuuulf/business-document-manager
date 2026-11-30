@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # AGENTS.md
 
-請求書の作成・管理を行う Web アプリ（invoice-manager）のエージェント向け作業ルール。
+請求書の作成・管理を行う Web アプリ（business-document-manager）のエージェント向け作業ルール。
 機能の仕様は `spec.md` が唯一の正とする。
 
 ## 技術スタック
@@ -62,7 +62,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - DB には `@/db` の `getDb()` で接続する（`server-only` 付き）
 - テーブル定義を変えたら `npm run db:generate` でマイグレーション（`drizzle/`）を生成し、同じコミットに含める。生成済みのマイグレーションは手で書き換えない
 - マイグレーションは `getDb()` で自動で適用される（開発サーバーを起動したまま追加しても、次の接続で適用される）。テストでは `@/db/test-utils` の `createTestDb()`（マイグレーション適用済みのインメモリ DB）を使う
-- DB ファイルは `data/`（git 管理外）。開発は `data/invoice-manager.db`（環境変数 `DATABASE_PATH` で変更可）
+- DB ファイルは `data/`（git 管理外）。開発は `data/business-document-manager.db`（環境変数 `DATABASE_PATH` で変更可）
 - `npm run local`（普段使い）のデータは `data/local/`（`LOCAL_DATABASE_PATH` で変更可）。開発のデータと混ぜないため、`npm run local` は `DATABASE_PATH` を見ない
 - `cacheComponents` が有効なため、better-sqlite3 の同期クエリはそのままだとビルド時にプリレンダーされる。リクエストごとに最新データを表示するページでは、クエリの前に `connection()`（`next/server`）を呼ぶ
 

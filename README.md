@@ -1,4 +1,4 @@
-# invoice-manager
+# business-document-manager
 
 請求書の作成・管理を行う Web アプリ。自分のパソコンの中だけで動き、外部とは通信しません。
 
@@ -50,10 +50,10 @@ GitHub の **最新の main** を取り出して起動します。起動した�
 
 ### データの保存場所とバックアップ
 
-- `npm run local` のデータは `data/local/invoice-manager.db`（SQLite）に保存されます。git には含まれません
-- 開発（`npm run dev`）のデータ `data/invoice-manager.db` とは別のファイルなので、開発中に試したデータが混ざることはありません
-- `npm run local` で起動するたびに、`data/local/backups/invoice-manager-{日時}.db` にバックアップを取ります。新しいものから **3 世代** だけ残し、古いものは自動で削除します
-- バックアップから戻すときは、アプリを終了してから、戻したいバックアップを `data/local/invoice-manager.db` に上書きコピーします（同じフォルダの `invoice-manager.db-wal` と `invoice-manager.db-shm` があれば削除してから）
+- `npm run local` のデータは `data/local/business-document-manager.db`（SQLite）に保存されます。git には含まれません
+- 開発（`npm run dev`）のデータ `data/business-document-manager.db` とは別のファイルなので、開発中に試したデータが混ざることはありません
+- `npm run local` で起動するたびに、`data/local/backups/business-document-manager-{日時}.db` にバックアップを取ります。新しいものから **3 世代** だけ残し、古いものは自動で削除します
+- バックアップから戻すときは、アプリを終了してから、戻したいバックアップを `data/local/business-document-manager.db` に上書きコピーします（同じフォルダの `business-document-manager.db-wal` と `business-document-manager.db-shm` があれば削除してから）
 - 手元で別の場所にも保管したいときは、アプリを終了してから `data/local/` フォルダごとコピーしてください
 - 保存先を変えるときは環境変数 `LOCAL_DATABASE_PATH` で指定します（例: `LOCAL_DATABASE_PATH=~/Documents/invoice.db npm run local`）。開発用の `DATABASE_PATH` は `npm run local` では使いません
 
@@ -63,7 +63,7 @@ GitHub の **最新の main** を取り出して起動します。起動した�
 npm run dev    # 開発サーバー（http://localhost:3000）
 ```
 
-開発サーバーのデータは `data/invoice-manager.db`（環境変数 `DATABASE_PATH` で変更可）で、`npm run local` のデータとは分かれています。
+開発サーバーのデータは `data/business-document-manager.db`（環境変数 `DATABASE_PATH` で変更可）で、`npm run local` のデータとは分かれています。
 
 | コマンド               | 用途                                                             |
 | ---------------------- | ---------------------------------------------------------------- |

@@ -12,7 +12,8 @@ export const LOCAL_DATA_DIR = path.join("data", "local");
 export function localDatabasePath(repoRoot, env = process.env) {
   return path.resolve(
     repoRoot,
-    env.LOCAL_DATABASE_PATH || path.join(LOCAL_DATA_DIR, "invoice-manager.db"),
+    env.LOCAL_DATABASE_PATH ||
+      path.join(LOCAL_DATA_DIR, "business-document-manager.db"),
   );
 }
 

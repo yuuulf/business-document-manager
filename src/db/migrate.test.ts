@@ -47,7 +47,9 @@ function tableNames(db: ReturnType<typeof createDb>) {
 }
 
 function makeMigrationsFolder() {
-  const dir = mkdtempSync(path.join(tmpdir(), "invoice-manager-migrations-"));
+  const dir = mkdtempSync(
+    path.join(tmpdir(), "business-document-manager-migrations-"),
+  );
   tempDirs.push(dir);
   return dir;
 }

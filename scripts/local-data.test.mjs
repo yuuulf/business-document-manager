@@ -5,16 +5,18 @@ import { localBackupDir, localDatabasePath } from "./local-data.mjs";
 
 const repoRoot = path.resolve("/repo");
 
-test("既定では data/local/ に置き、開発用の data/invoice-manager.db とは分ける", () => {
+test("既定では data/local/ に置き、開発用の data/business-document-manager.db とは分ける", () => {
   expect(localDatabasePath(repoRoot, {})).toBe(
-    path.join(repoRoot, "data", "local", "invoice-manager.db"),
+    path.join(repoRoot, "data", "local", "business-document-manager.db"),
   );
 });
 
 test("開発用の DATABASE_PATH は使わない", () => {
   expect(
-    localDatabasePath(repoRoot, { DATABASE_PATH: "data/invoice-manager.db" }),
-  ).toBe(path.join(repoRoot, "data", "local", "invoice-manager.db"));
+    localDatabasePath(repoRoot, {
+      DATABASE_PATH: "data/business-document-manager.db",
+    }),
+  ).toBe(path.join(repoRoot, "data", "local", "business-document-manager.db"));
 });
 
 test("LOCAL_DATABASE_PATH で変えられる（相対パスはリポジトリから）", () => {
@@ -28,7 +30,12 @@ test("LOCAL_DATABASE_PATH で変えられる（相対パスはリポジトリか
 });
 
 test("バックアップは DB と同じフォルダの backups/ に置く", () => {
-  const db = path.join(repoRoot, "data", "local", "invoice-manager.db");
+  const db = path.join(
+    repoRoot,
+    "data",
+    "local",
+    "business-document-manager.db",
+  );
   expect(localBackupDir(db)).toBe(
     path.join(repoRoot, "data", "local", "backups"),
   );
