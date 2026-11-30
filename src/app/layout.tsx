@@ -4,7 +4,7 @@ import { Sidebar, SidebarNav } from "@/components/sidebar";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "請求書管理",
+  title: "業務書類管理",
   description: "請求書の作成・管理を行うアプリ",
 };
 

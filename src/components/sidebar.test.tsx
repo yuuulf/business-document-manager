@@ -54,9 +54,9 @@ test("pathname が不明なとき（プリレンダー時）はどのリンク�
   }
 });
 
-test("アプリ名「請求書管理」の左にロゴを表示する（ロゴは読み上げない）", () => {
+test("アプリ名「業務書類管理」の左にロゴを表示する（ロゴは読み上げない）", () => {
   render(<Sidebar />);
-  const title = screen.getByText("請求書管理");
+  const title = screen.getByText("業務書類管理");
   const logo = title.querySelector("img");
   expect(logo).not.toBeNull();
   expect(logo).toHaveAttribute("alt", "");
