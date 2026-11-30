@@ -26,7 +26,7 @@ test("外部キー制約が有効になっている", () => {
 });
 
 test("保存先ディレクトリがなければ作成する", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "invoice-manager-"));
+  const dir = mkdtempSync(path.join(tmpdir(), "business-document-manager-"));
   tempDirs.push(dir);
   const db = createDb(path.join(dir, "nested", "test.db"));
   expect(db.get<{ one: number }>(sql`select 1 as one`)).toEqual({ one: 1 });

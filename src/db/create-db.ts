@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import * as schema from "./schema";
 
-export const DEFAULT_DATABASE_PATH = "data/invoice-manager.db";
+export const DEFAULT_DATABASE_PATH = "data/business-document-manager.db";
 
 export function createDb(filename: string) {
   if (filename !== ":memory:") {

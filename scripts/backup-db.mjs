@@ -1,14 +1,14 @@
 import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 
-const PREFIX = "invoice-manager-";
+const PREFIX = "business-document-manager-";
 const SUFFIX = ".db";
 
 function pad(n) {
   return String(n).padStart(2, "0");
 }
 
-/** バックアップのファイル名（例: invoice-manager-20261127-093000.db）。名前順が日時順になる */
+/** バックアップのファイル名（例: business-document-manager-20261127-093000.db）。名前順が日時順になる */
 export function backupFileName(date) {
   const stamp =
     `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-` +
