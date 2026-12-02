@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { Db } from "@/db/create-db";
-import { clients, owners } from "@/db/schema";
+import { clients, invoices, owners } from "@/db/schema";
 import { createTestDb } from "@/db/test-utils";
 import { deleteClient } from "@/lib/clients/repository";
 import {
@@ -235,6 +235,23 @@ describe("請求書番号の連番（spec.md 7.2）", () => {
       renumbered: {
         from: "INV-ABC-202611-001",
         to: "INV-ABC-202611-003",
+        reason: "behind",
+      },
+    });
+  });
+
+  test("番号の先頭が取引先コード・請求日と合わなければ、台帳の連番に合わせて振り直す（それ以外）", () => {
+    const id = createInvoice();
+    db.update(invoices)
+      .set({ invoiceNumber: "INV-OLD-202611-009" })
+      .where(eq(invoices.id, id))
+      .run();
+
+    expect(confirmInvoice(db, id)).toEqual({
+      ok: false,
+      renumbered: {
+        from: "INV-OLD-202611-009",
+        to: "INV-ABC-202611-001",
         reason: "behind",
       },
     });

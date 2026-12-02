@@ -95,9 +95,10 @@ function renumberIfNeeded(
     .set({ invoiceNumber: expected, updatedAt: new Date() })
     .where(eq(invoices.id, invoiceId))
     .run();
+  // 先頭が違う（取引先コードや請求日の年月と合わない）番号は、連番の前後を比べられないため「それ以外」
   const reason = taken.includes(current)
     ? "duplicate"
-    : current > expected
+    : current.startsWith(prefix) && current > expected
       ? "gap"
       : "behind";
   return { from: current, to: expected, reason };
