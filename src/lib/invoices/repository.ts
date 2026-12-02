@@ -1,4 +1,4 @@
-import { asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Db, DbOrTx } from "@/db/create-db";
 import {
   clients,
@@ -214,6 +214,35 @@ export function saveInvoice(
     }
     return { ok: true, id: invoiceId };
   });
+}
+
+/**
+ * 取引先コードが変わったとき、その取引先を使う作成中の請求書（アーカイブ済みを含む）の番号を
+ * 新しいコードで振り直す（spec.md 7.2）。請求日がなく未採番の請求書はそのまま
+ */
+export function renumberInvoicesOfClient(
+  tx: DbOrTx,
+  clientId: number,
+  code: string,
+) {
+  const rows = tx
+    .select({ id: invoices.id, issueDate: invoices.issueDate })
+    .from(invoices)
+    .where(and(eq(invoices.clientId, clientId), isNotNull(invoices.issueDate)))
+    .all();
+  for (const { id, issueDate } of rows) {
+    const prefix = invoiceNumberPrefix(code, issueDate!);
+    tx.update(invoices)
+      .set({
+        invoiceNumber: nextInvoiceNumber(
+          prefix,
+          ledgerNumbersWithPrefix(tx, prefix),
+        ),
+        updatedAt: new Date(),
+      })
+      .where(eq(invoices.id, id))
+      .run();
+  }
 }
 
 /**

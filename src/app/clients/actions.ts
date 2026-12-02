@@ -57,6 +57,8 @@ export async function updateClientAction(
     return { errors: result.errors, values: parsed.values };
   }
   revalidatePath("/clients", "layout");
+  // 取引先コードを変えると請求書の番号も振り直すため、請求書の画面も再検証する
+  revalidatePath("/invoices", "layout");
   redirect(listHref("/clients", getText(formData, BACK_PARAM)));
 }
 

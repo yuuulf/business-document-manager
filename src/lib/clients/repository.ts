@@ -1,7 +1,10 @@
 import { and, asc, eq, isNotNull, isNull, ne } from "drizzle-orm";
-import type { Db } from "@/db/create-db";
+import type { Db, DbOrTx } from "@/db/create-db";
 import type { RowActionResult } from "@/lib/action-result";
-import { isClientInUse } from "@/lib/invoices/repository";
+import {
+  isClientInUse,
+  renumberInvoicesOfClient,
+} from "@/lib/invoices/repository";
 import { clients, type Client } from "@/db/schema";
 import type { ClientFormErrors, ClientInput } from "./validation";
 
@@ -30,7 +33,7 @@ export function getClient(db: Db, id: number): Client | undefined {
 }
 
 /** 取引先コードはアーカイブ済みを含めて重複不可（spec.md 5） */
-function isCodeTaken(db: Db, code: string, excludeId?: number) {
+function isCodeTaken(db: DbOrTx, code: string, excludeId?: number) {
   const row = db
     .select({ id: clients.id })
     .from(clients)
@@ -51,19 +54,33 @@ export function createClient(db: Db, input: ClientInput): MutationResult {
   return { ok: true };
 }
 
+/**
+ * 取引先を変更する。取引先コードが変わったら、その取引先を使う作成中の請求書の番号も
+ * 振り直す（spec.md 7.2）
+ */
 export function updateClient(
   db: Db,
   id: number,
   input: ClientInput,
 ): MutationResult {
-  if (isCodeTaken(db, input.code, id)) {
-    return { ok: false, errors: { code: DUPLICATE_CODE_ERROR } };
-  }
-  db.update(clients)
-    .set({ ...input, updatedAt: new Date() })
-    .where(eq(clients.id, id))
-    .run();
-  return { ok: true };
+  return db.transaction((tx) => {
+    if (isCodeTaken(tx, input.code, id)) {
+      return { ok: false, errors: { code: DUPLICATE_CODE_ERROR } };
+    }
+    const current = tx
+      .select({ code: clients.code })
+      .from(clients)
+      .where(eq(clients.id, id))
+      .get();
+    tx.update(clients)
+      .set({ ...input, updatedAt: new Date() })
+      .where(eq(clients.id, id))
+      .run();
+    if (current && current.code !== input.code) {
+      renumberInvoicesOfClient(tx, id, input.code);
+    }
+    return { ok: true };
+  });
 }
 
 /** 請求書で使っている取引先はアーカイブできない（spec.md 4.1） */

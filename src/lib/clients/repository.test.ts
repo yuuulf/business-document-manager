@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import type { Db } from "@/db/create-db";
 import { createTestDb } from "@/db/test-utils";
-import { saveInvoice } from "@/lib/invoices/repository";
+import { invoices, ledgerEntries } from "@/db/schema";
+import {
+  archiveInvoice,
+  getInvoice,
+  saveInvoice,
+} from "@/lib/invoices/repository";
+import type { InvoiceSnapshot } from "@/lib/invoices/snapshot";
 import { emptyDraft } from "@/lib/invoices/test-fixtures";
 import {
   archiveClient,
@@ -96,6 +102,82 @@ describe("取引先の変更", () => {
       ok: false,
       errors: { code: "この取引先コードは既に使われています" },
     });
+  });
+});
+
+describe("取引先コードの変更と請求書番号（spec.md 7.2）", () => {
+  function numberOf(invoiceId: number) {
+    return getInvoice(db, invoiceId)?.invoiceNumber;
+  }
+
+  function createDraft(clientId: number, issueDate: string | null) {
+    const result = saveInvoice(
+      db,
+      undefined,
+      emptyDraft({ clientId, issueDate }),
+    );
+    if (!result.ok) throw new Error(JSON.stringify(result.errors));
+    return result.id;
+  }
+
+  test("取引先コードを変えると、その取引先を使う作成中の請求書（アーカイブ済みを含む）の番号を振り直す", () => {
+    createClient(db, input({ code: "ABC" }));
+    createClient(db, input({ code: "DEF" }));
+    const id = idOf("ABC");
+    const active = createDraft(id, "2026-11-30");
+    const archived = createDraft(id, "2026-12-01");
+    archiveInvoice(db, archived);
+    const unnumbered = createDraft(id, null);
+    const other = createDraft(idOf("DEF"), "2026-11-30");
+
+    expect(updateClient(db, id, input({ code: "XYZ" }))).toEqual({ ok: true });
+
+    expect(numberOf(active)).toBe("INV-XYZ-202611-001");
+    expect(numberOf(archived)).toBe("INV-XYZ-202612-001");
+    expect(numberOf(unnumbered)).toBeNull();
+    expect(numberOf(other)).toBe("INV-DEF-202611-001");
+  });
+
+  test("振り直す番号は、新しいコードの台帳の番号の続きにする", () => {
+    createClient(db, input({ code: "ABC" }));
+    const id = idOf("ABC");
+    const invoiceId = createDraft(id, "2026-11-30");
+    db.insert(ledgerEntries)
+      .values({
+        invoiceNumber: "INV-XYZ-202611-001",
+        issueDate: "2026-11-01",
+        clientName: "以前の取引先",
+        subject: "件名",
+        total: 0,
+        snapshot: {} as InvoiceSnapshot,
+      })
+      .run();
+
+    updateClient(db, id, input({ code: "XYZ" }));
+    expect(numberOf(invoiceId)).toBe("INV-XYZ-202611-002");
+  });
+
+  test("取引先コードを変えなければ、請求書の番号と更新日時はそのまま", () => {
+    createClient(db, input({ code: "ABC" }));
+    const id = idOf("ABC");
+    const invoiceId = createDraft(id, "2026-11-30");
+    const past = new Date("2026-01-01T00:00:00Z");
+    db.update(invoices).set({ updatedAt: past }).run();
+
+    updateClient(db, id, input({ name: "新社名" }));
+    expect(getInvoice(db, invoiceId)).toMatchObject({
+      invoiceNumber: "INV-ABC-202611-001",
+      updatedAt: past,
+    });
+  });
+
+  test("取引先コードが重複して変更できなかったときは振り直さない", () => {
+    createClient(db, input({ code: "ABC" }));
+    createClient(db, input({ code: "XYZ" }));
+    const invoiceId = createDraft(idOf("ABC"), "2026-11-30");
+
+    updateClient(db, idOf("ABC"), input({ code: "XYZ" }));
+    expect(numberOf(invoiceId)).toBe("INV-ABC-202611-001");
   });
 });
 
