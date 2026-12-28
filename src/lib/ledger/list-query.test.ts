@@ -10,7 +10,7 @@ import type { LedgerListRow } from "./repository";
 function row(id: number, overrides: Partial<LedgerListRow>): LedgerListRow {
   return {
     id,
-    invoiceNumber: `INV-ABC-202611-00${id}`,
+    invoiceNumber: `INV-202611-00${id}`,
     issueDate: "2026-11-30",
     clientName: "サンプル産業株式会社",
     subject: "Webサイト保守",

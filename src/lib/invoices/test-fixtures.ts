@@ -6,7 +6,7 @@ import type { InvoiceDraftInput } from "./validation";
 export function insertClient(db: Db, overrides: Partial<Client> = {}) {
   return db
     .insert(clients)
-    .values({ name: "サンプル産業株式会社", code: "ABC", ...overrides })
+    .values({ name: "サンプル産業株式会社", ...overrides })
     .returning({ id: clients.id })
     .get().id;
 }

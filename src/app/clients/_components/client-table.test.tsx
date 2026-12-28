@@ -22,7 +22,6 @@ vi.mock("../actions", () => ({
 const client: Client = {
   id: 1,
   name: "サンプル産業株式会社",
-  code: "ABC",
   department: "経理部",
   contactName: null,
   paymentTermType: "next_month_end",

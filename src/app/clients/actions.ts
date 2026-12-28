@@ -37,10 +37,7 @@ export async function createClientAction(
   const parsed = parseClientForm(formData);
   if (!parsed.ok) return { errors: parsed.errors, values: parsed.values };
 
-  const result = createClient(getDb(), parsed.data);
-  if (!result.ok) {
-    return { errors: result.errors, values: parsed.values };
-  }
+  createClient(getDb(), parsed.data);
   revalidatePath("/clients", "layout");
   redirect(listHref("/clients", getText(formData, BACK_PARAM)));
 }
@@ -52,12 +49,9 @@ export async function updateClientAction(
   const parsed = parseClientForm(formData);
   if (!parsed.ok) return { errors: parsed.errors, values: parsed.values };
 
-  const result = updateClient(getDb(), idFrom(formData), parsed.data);
-  if (!result.ok) {
-    return { errors: result.errors, values: parsed.values };
-  }
+  updateClient(getDb(), idFrom(formData), parsed.data);
   revalidatePath("/clients", "layout");
-  // 取引先コードを変えると請求書の番号も振り直すため、請求書の画面も再検証する
+  // 取引先の会社名や設定を変えたときに請求書の画面も再検証する
   revalidatePath("/invoices", "layout");
   redirect(listHref("/clients", getText(formData, BACK_PARAM)));
 }

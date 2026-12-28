@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Db, DbOrTx } from "@/db/create-db";
 import {
   clients,
@@ -137,7 +137,7 @@ export function getInvoice(
 /**
  * 請求書を保存する（id がなければ作成）。
  * - 取引先・事業主はアーカイブされていないものだけ選べる
- * - 請求書番号は取引先と請求日がそろったら採番し、どちらかが変わったら振り直す（spec.md 7.2）
+ * - 請求書番号は請求日が入力されたら採番し、請求日の年月が変わったら振り直す（spec.md 7.2）
  * - 支払い期限は手動変更していなければ取引先と対象期間から算出する（spec.md 7.1）
  */
 export function saveInvoice(
@@ -174,11 +174,11 @@ export function saveInvoice(
     if (Object.keys(errors).length > 0) return { ok: false, errors };
 
     // 採番は台帳の番号だけを見る。確定していない請求書の番号は連番に含めない（spec.md 7.2）。
-    // 振り直すのは取引先か請求日の年月が変わったときだけ。台帳との重複や空きは発行時にチェックし、
+    // 振り直すのは請求日の年月が変わったときだけ。台帳との重複や空きは発行時にチェックし、
     // 理由を利用者に伝えてから振り直す（confirmInvoice）
     let invoiceNumber: string | null = null;
-    if (client && input.issueDate) {
-      const prefix = invoiceNumberPrefix(client.code, input.issueDate);
+    if (input.issueDate) {
+      const prefix = invoiceNumberPrefix(input.issueDate);
       invoiceNumber = current?.invoiceNumber?.startsWith(prefix)
         ? current.invoiceNumber
         : nextInvoiceNumber(prefix, ledgerNumbersWithPrefix(tx, prefix));
@@ -214,35 +214,6 @@ export function saveInvoice(
     }
     return { ok: true, id: invoiceId };
   });
-}
-
-/**
- * 取引先コードが変わったとき、その取引先を使う作成中の請求書（アーカイブ済みを含む）の番号を
- * 新しいコードで振り直す（spec.md 7.2）。請求日がなく未採番の請求書はそのまま
- */
-export function renumberInvoicesOfClient(
-  tx: DbOrTx,
-  clientId: number,
-  code: string,
-) {
-  const rows = tx
-    .select({ id: invoices.id, issueDate: invoices.issueDate })
-    .from(invoices)
-    .where(and(eq(invoices.clientId, clientId), isNotNull(invoices.issueDate)))
-    .all();
-  for (const { id, issueDate } of rows) {
-    const prefix = invoiceNumberPrefix(code, issueDate!);
-    tx.update(invoices)
-      .set({
-        invoiceNumber: nextInvoiceNumber(
-          prefix,
-          ledgerNumbersWithPrefix(tx, prefix),
-        ),
-        updatedAt: new Date(),
-      })
-      .where(eq(invoices.id, id))
-      .run();
-  }
 }
 
 /**

@@ -34,7 +34,7 @@ let ownerId: number;
 
 beforeEach(() => {
   db = createTestDb();
-  clientId = insertClient(db, { code: "ABC", name: "サンプル産業株式会社" });
+  clientId = insertClient(db, { name: "サンプル産業株式会社" });
   ownerId = insertOwner(db);
 });
 
@@ -79,7 +79,7 @@ describe("確定前の出力", () => {
     const result = prepareInvoiceOutput(db, createInvoice());
     expect(result).toMatchObject({
       ok: true,
-      snapshot: { invoiceNumber: "INV-ABC-202611-001", total: 50000 },
+      snapshot: { invoiceNumber: "INV-202611-001", total: 50000 },
       seal: null,
     });
   });
@@ -103,7 +103,7 @@ describe("確定（spec.md 7.4）", () => {
     expect(listLedger(db)).toEqual([
       expect.objectContaining({
         id: ledgerId,
-        invoiceNumber: "INV-ABC-202611-001",
+        invoiceNumber: "INV-202611-001",
         clientName: "サンプル産業株式会社",
         subject: "Webサイト保守・改修",
         total: 50000,
@@ -143,32 +143,33 @@ describe("確定（spec.md 7.4）", () => {
 });
 
 describe("請求書番号の連番（spec.md 7.2）", () => {
-  test("確定済みの番号の次を採番する", () => {
+  test("確定済みの番号の次を採番する（取引先が違っても同一年月なら連番）", () => {
+    const otherClientId = insertClient(db, { name: "別の取引先株式会社" });
     confirm(createInvoice());
-    const second = createInvoice();
-    expect(getInvoice(db, second)?.invoiceNumber).toBe("INV-ABC-202611-002");
+    const second = createInvoice({ clientId: otherClientId });
+    expect(getInvoice(db, second)?.invoiceNumber).toBe("INV-202611-002");
     confirm(second);
     expect(listLedger(db).map((e) => e.invoiceNumber)).toEqual([
-      "INV-ABC-202611-002",
-      "INV-ABC-202611-001",
+      "INV-202611-002",
+      "INV-202611-001",
     ]);
   });
 
   test("作成中に同じ番号の別の請求書が確定されたら、振り直して確定を止める", () => {
     const a = createInvoice();
     const b = createInvoice();
-    expect(getInvoice(db, b)?.invoiceNumber).toBe("INV-ABC-202611-001");
+    expect(getInvoice(db, b)?.invoiceNumber).toBe("INV-202611-001");
     confirm(a);
 
     expect(confirmInvoice(db, b)).toEqual({
       ok: false,
       renumbered: {
-        from: "INV-ABC-202611-001",
-        to: "INV-ABC-202611-002",
+        from: "INV-202611-001",
+        to: "INV-202611-002",
         reason: "duplicate",
       },
     });
-    expect(getInvoice(db, b)?.invoiceNumber).toBe("INV-ABC-202611-002");
+    expect(getInvoice(db, b)?.invoiceNumber).toBe("INV-202611-002");
     expect(listLedger(db)).toHaveLength(1);
 
     confirm(b);
@@ -183,12 +184,12 @@ describe("請求書番号の連番（spec.md 7.2）", () => {
     expect(checkInvoiceNumber(db, b)).toEqual({
       ok: false,
       renumbered: {
-        from: "INV-ABC-202611-001",
-        to: "INV-ABC-202611-002",
+        from: "INV-202611-001",
+        to: "INV-202611-002",
         reason: "duplicate",
       },
     });
-    expect(getInvoice(db, b)?.invoiceNumber).toBe("INV-ABC-202611-002");
+    expect(getInvoice(db, b)?.invoiceNumber).toBe("INV-202611-002");
     expect(listLedger(db)).toHaveLength(1);
 
     // 振り直した後はチェックを通る
@@ -207,14 +208,14 @@ describe("請求書番号の連番（spec.md 7.2）", () => {
     const first = confirm(createInvoice());
     const second = confirm(createInvoice());
     const third = createInvoice();
-    expect(getInvoice(db, third)?.invoiceNumber).toBe("INV-ABC-202611-003");
-    deleteLedgerEntry(db, second, "INV-ABC-202611-002");
+    expect(getInvoice(db, third)?.invoiceNumber).toBe("INV-202611-003");
+    deleteLedgerEntry(db, second, "INV-202611-002");
 
     expect(confirmInvoice(db, third)).toEqual({
       ok: false,
       renumbered: {
-        from: "INV-ABC-202611-003",
-        to: "INV-ABC-202611-002",
+        from: "INV-202611-003",
+        to: "INV-202611-002",
         reason: "gap",
       },
     });
@@ -224,34 +225,34 @@ describe("請求書番号の連番（spec.md 7.2）", () => {
   test("台帳の番号より前の番号なら、台帳の連番に合わせて振り直す（それ以外）", () => {
     const a = createInvoice();
     const b = createInvoice();
-    const c = createInvoice(); // 3 件とも INV-ABC-202611-001
+    const c = createInvoice(); // 3 件とも INV-202611-001
     const ledgerA = confirm(a);
     confirmInvoice(db, b); // 002 に振り直される
     confirm(b);
-    deleteLedgerEntry(db, ledgerA, "INV-ABC-202611-001"); // 台帳は 002 だけ
+    deleteLedgerEntry(db, ledgerA, "INV-202611-001"); // 台帳は 002 だけ
 
     expect(confirmInvoice(db, c)).toEqual({
       ok: false,
       renumbered: {
-        from: "INV-ABC-202611-001",
-        to: "INV-ABC-202611-003",
+        from: "INV-202611-001",
+        to: "INV-202611-003",
         reason: "behind",
       },
     });
   });
 
-  test("番号の先頭が取引先コード・請求日と合わなければ、台帳の連番に合わせて振り直す（それ以外）", () => {
+  test("番号の先頭が請求日と合わなければ、台帳の連番に合わせて振り直す（それ以外）", () => {
     const id = createInvoice();
     db.update(invoices)
-      .set({ invoiceNumber: "INV-OLD-202611-009" })
+      .set({ invoiceNumber: "INV-202610-009" })
       .where(eq(invoices.id, id))
       .run();
 
     expect(confirmInvoice(db, id)).toEqual({
       ok: false,
       renumbered: {
-        from: "INV-OLD-202611-009",
-        to: "INV-ABC-202611-001",
+        from: "INV-202610-009",
+        to: "INV-202611-001",
         reason: "behind",
       },
     });
@@ -262,18 +263,18 @@ describe("請求書番号の連番（spec.md 7.2）", () => {
     const b = createInvoice();
     confirm(a);
     saveInvoice(db, b, completeDraft({ subject: "変更" }));
-    expect(getInvoice(db, b)?.invoiceNumber).toBe("INV-ABC-202611-001");
+    expect(getInvoice(db, b)?.invoiceNumber).toBe("INV-202611-001");
     expect(confirmInvoice(db, b)).toMatchObject({
       ok: false,
-      renumbered: { from: "INV-ABC-202611-001", reason: "duplicate" },
+      renumbered: { from: "INV-202611-001", reason: "duplicate" },
     });
   });
 
   test("台帳を削除するとその番号は採番の対象から外れる", () => {
     const ledgerId = confirm(createInvoice());
-    deleteLedgerEntry(db, ledgerId, "INV-ABC-202611-001");
+    deleteLedgerEntry(db, ledgerId, "INV-202611-001");
     expect(getInvoice(db, createInvoice())?.invoiceNumber).toBe(
-      "INV-ABC-202611-001",
+      "INV-202611-001",
     );
   });
 });
@@ -281,14 +282,12 @@ describe("請求書番号の連番（spec.md 7.2）", () => {
 describe("台帳の削除", () => {
   test("請求書番号の入力が一致したときだけ削除する", () => {
     const ledgerId = confirm(createInvoice());
-    expect(deleteLedgerEntry(db, ledgerId, "INV-ABC-202611-002")).toEqual({
+    expect(deleteLedgerEntry(db, ledgerId, "INV-202611-002")).toEqual({
       error: "請求書番号が一致しません",
     });
     expect(listLedger(db)).toHaveLength(1);
 
-    expect(
-      deleteLedgerEntry(db, ledgerId, " INV-ABC-202611-001 "),
-    ).toBeUndefined();
+    expect(deleteLedgerEntry(db, ledgerId, " INV-202611-001 ")).toBeUndefined();
     expect(listLedger(db)).toEqual([]);
   });
 
@@ -300,7 +299,7 @@ describe("台帳の削除", () => {
       sentFileUrl: null,
       memo: null,
     });
-    expect(deleteLedgerEntry(db, ledgerId, "INV-ABC-202611-001")).toEqual({
+    expect(deleteLedgerEntry(db, ledgerId, "INV-202611-001")).toEqual({
       error:
         "送信済みの台帳は削除できません。未送信に戻してから削除してください。",
     });
@@ -312,9 +311,7 @@ describe("台帳の削除", () => {
       sentFileUrl: null,
       memo: null,
     });
-    expect(
-      deleteLedgerEntry(db, ledgerId, "INV-ABC-202611-001"),
-    ).toBeUndefined();
+    expect(deleteLedgerEntry(db, ledgerId, "INV-202611-001")).toBeUndefined();
   });
 });
 
@@ -355,7 +352,7 @@ describe("送信・入金・備考（spec.md 7.6）", () => {
     });
     expect(getLedgerEntry(db, ledgerId)).toMatchObject({
       sentFileUrl: "https://drive.google.com/file/d/abc/view",
-      invoiceNumber: "INV-ABC-202611-001",
+      invoiceNumber: "INV-202611-001",
       sentOn: "2026-11-30",
       paidOn: "2026-12-25",
       memo: "12/25 振込確認",
@@ -395,7 +392,7 @@ describe("台帳から請求書へのコピー（spec.md 7.4）", () => {
       dueDateManual: true,
       notes: "いつもお世話になっております。",
       // 元の番号は台帳にあるため次の番号になる
-      invoiceNumber: "INV-ABC-202611-002",
+      invoiceNumber: "INV-202611-002",
       items: [
         expect.objectContaining({
           position: 0,
@@ -443,7 +440,7 @@ describe("台帳から請求書へのコピー（spec.md 7.4）", () => {
     expect(invoice).toMatchObject({
       clientId: null,
       ownerId: null,
-      invoiceNumber: null,
+      invoiceNumber: "INV-202611-002",
     });
   });
 });

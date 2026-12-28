@@ -26,14 +26,12 @@ export function TableScroll({ children }: { children: ReactNode }) {
  * 幅を指定しない列（会社名・件名など）は残りを分け合う
  */
 export const columnWidth = {
-  /** INV-ABC-202611-001（等幅 18 文字） */
-  invoiceNumber: "w-48",
+  /** INV-202611-001（等幅 14 文字） */
+  invoiceNumber: "w-40",
   /** yyyy-MM-dd */
   date: "w-28",
   /** 9,999,999,999 */
   amount: "w-32",
-  /** 見出し「取引先コード」が収まる幅 */
-  clientCode: "w-32",
   /** 15 文字の電話番号 */
   phone: "w-36",
   /** 編集アイコン＋縦三点リーダー */

@@ -50,6 +50,13 @@
       "when": 1795788579360,
       "tag": "0006_add_ledger_sent_file_url",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798423182112,
+      "tag": "0007_remove_client_code",
+      "breakpoints": true
     }
   ]
 }

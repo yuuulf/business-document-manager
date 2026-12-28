@@ -24,7 +24,7 @@ export function ListFilter({
   basePath: string;
   /** いまのキーワード */
   keyword: string;
-  /** キーワードで探す項目の説明（例: 「会社名・取引先コード」） */
+  /** キーワードで探す項目の説明（例: 「会社名・部署・担当者名」） */
   keywordHint: string;
   /** 絞り込み欄にない条件で、送信しても残すもの（例: アーカイブ一覧、並べ替え） */
   keep?: Record<string, string | undefined>;

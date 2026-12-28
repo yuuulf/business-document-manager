@@ -43,12 +43,6 @@ export function ClientTable({
           <tr className="border-b border-zinc-300 text-left">
             <SortableHeader
               {...view}
-              label="取引先コード"
-              sortKey="code"
-              className={columnWidth.clientCode}
-            />
-            <SortableHeader
-              {...view}
               label="会社名"
               sortKey="name"
               className="w-2/5"
@@ -63,9 +57,6 @@ export function ClientTable({
         <tbody>
           {clients.map((client) => (
             <tr key={client.id} className="border-b border-zinc-200">
-              <td className="px-3 py-2 font-mono whitespace-nowrap">
-                {client.code}
-              </td>
               <td className="px-3 py-2">
                 <ClampedText>{client.name}</ClampedText>
               </td>

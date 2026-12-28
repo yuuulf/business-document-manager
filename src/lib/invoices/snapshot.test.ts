@@ -6,7 +6,6 @@ import { buildSnapshot, checkCompleteness, totalsOf } from "./snapshot";
 const client: Client = {
   id: 1,
   name: "サンプル産業株式会社",
-  code: "ABC",
   department: "経理部",
   contactName: null,
   paymentTermType: "next_month_end",
@@ -61,7 +60,7 @@ function invoice(overrides: Partial<InvoiceWithItems> = {}): InvoiceWithItems {
     id: 10,
     clientId: 1,
     ownerId: 2,
-    invoiceNumber: "INV-ABC-202611-001",
+    invoiceNumber: "INV-202611-001",
     issueDate: "2026-11-30",
     subject: "Webサイト保守・改修",
     periodType: "month",
@@ -174,7 +173,7 @@ describe("buildSnapshot", () => {
       owner,
     );
     expect(snapshot).toMatchObject({
-      invoiceNumber: "INV-ABC-202611-001",
+      invoiceNumber: "INV-202611-001",
       period: { type: "month", month: "2026-11" },
       clientId: 1,
       ownerId: 2,

@@ -106,7 +106,7 @@ describe("matchesKeyword", () => {
   });
 
   test("大文字小文字・全角半角を区別しない", () => {
-    expect(matchesKeyword(["INV-ABC-202611-001"], "ａｂｃ")).toBe(true);
+    expect(matchesKeyword(["INV-202611-001"], "ｉｎｖ")).toBe(true);
     expect(matchesKeyword(["taro@example.com"], "TARO")).toBe(true);
   });
 
