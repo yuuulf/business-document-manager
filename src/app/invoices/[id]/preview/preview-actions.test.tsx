@@ -64,12 +64,14 @@ test("「確定する」にチェックを入れるまで発行は押せない�
   expect(issueButton()).toBeDisabled();
 });
 
-test("発行を押すと、確認ダイアログの前に請求書番号をチェックし、振り直したらダイアログを出さずにメッセージを表示する", async () => {
-  const dialog = vi.spyOn(window, "confirm");
-  checkAction.mockResolvedValue({
+test("発行を押すと、確認ダイアログの前に請求書番号をチェックし、振り直したらダイアログを出さずにメッセージを表示し、チェックを外して発行を押せなくする", async () => {
+  const dialog = vi.spyOn(window, "confirm").mockReturnValue(true);
+  checkAction.mockResolvedValueOnce({
     message:
       "請求書番号 INV-202611-001 はすでに台帳にあるため、INV-202611-002 に振り直しました。",
   });
+  checkAction.mockResolvedValueOnce(null);
+  confirmAction.mockResolvedValue(null);
   renderActions();
   await userEvent.click(checkbox());
   await userEvent.click(issueButton());
@@ -80,6 +82,14 @@ test("発行を押すと、確認ダイアログの前に請求書番号をチ�
   expect(checkAction).toHaveBeenCalledWith(5);
   expect(dialog).not.toHaveBeenCalled();
   expect(confirmAction).not.toHaveBeenCalled();
+  expect(checkbox()).not.toBeChecked();
+  expect(issueButton()).toBeDisabled();
+
+  // 再度チェックを入れ直せば、もう一度発行できる
+  await userEvent.click(checkbox());
+  expect(issueButton()).toBeEnabled();
+  await userEvent.click(issueButton());
+  await vi.waitFor(() => expect(confirmAction).toHaveBeenCalled());
 });
 
 test("番号に問題がなければ確認ダイアログを出し、OK なら発行する", async () => {
@@ -100,7 +110,7 @@ test("番号に問題がなければ確認ダイアログを出し、OK なら�
   expect(confirmAction.mock.calls[0][1].get("id")).toBe("5");
 });
 
-test("確認ダイアログでキャンセルしたら発行しない", async () => {
+test("確認ダイアログでキャンセルしたら発行せず、チェックを外して発行を押せなくする", async () => {
   vi.spyOn(window, "confirm").mockReturnValue(false);
   checkAction.mockResolvedValue(null);
   renderActions();
@@ -109,9 +119,11 @@ test("確認ダイアログでキャンセルしたら発行しない", async ()
 
   await vi.waitFor(() => expect(checkAction).toHaveBeenCalled());
   expect(confirmAction).not.toHaveBeenCalled();
+  expect(checkbox()).not.toBeChecked();
+  expect(issueButton()).toBeDisabled();
 });
 
-test("発行で振り直しが起きたら（ダイアログの間に別の請求書が発行された等）メッセージを表示する", async () => {
+test("発行で振り直しが起きたら（ダイアログの間に別の請求書が発行された等）メッセージを表示し、チェックを外して発行を押せなくする", async () => {
   vi.spyOn(window, "confirm").mockReturnValue(true);
   checkAction.mockResolvedValue(null);
   confirmAction.mockResolvedValue({ message: "振り直しました" });
@@ -119,4 +131,6 @@ test("発行で振り直しが起きたら（ダイアログの間に別の請�
   await userEvent.click(checkbox());
   await userEvent.click(issueButton());
   expect(await screen.findByRole("alert")).toHaveTextContent("振り直しました");
+  expect(checkbox()).not.toBeChecked();
+  expect(issueButton()).toBeDisabled();
 });
