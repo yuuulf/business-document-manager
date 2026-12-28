@@ -55,15 +55,15 @@ describe("作成中の保存", () => {
 });
 
 describe("請求書番号（spec.md 7.2）", () => {
-  test("取引先と請求日がそろったら採番する", () => {
-    const clientId = insertClient(db, { code: "ABC" });
+  test("請求日が入力されたら採番する", () => {
+    const clientId = insertClient(db);
     expect(save(undefined, { clientId }).invoiceNumber).toBeNull();
-    expect(
-      save(undefined, { issueDate: "2026-11-30" }).invoiceNumber,
-    ).toBeNull();
+    expect(save(undefined, { issueDate: "2026-11-30" }).invoiceNumber).toBe(
+      "INV-202611-001",
+    );
     expect(
       save(undefined, { clientId, issueDate: "2026-11-30" }).invoiceNumber,
-    ).toBe("INV-ABC-202611-001");
+    ).toBe("INV-202611-001");
   });
 
   test("確定していない請求書の番号は連番に含めないので、作成中どうしは同じ番号になりうる", () => {
@@ -71,27 +71,24 @@ describe("請求書番号（spec.md 7.2）", () => {
     const a = save(undefined, { clientId, issueDate: "2026-11-01" });
     const b = save(undefined, { clientId, issueDate: "2026-11-30" });
     expect([a.invoiceNumber, b.invoiceNumber]).toEqual([
-      "INV-ABC-202611-001",
-      "INV-ABC-202611-001",
+      "INV-202611-001",
+      "INV-202611-001",
     ]);
   });
 
-  test("請求日の年月か取引先が変わったら振り直す", () => {
-    const abc = insertClient(db, { code: "ABC" });
-    const xyz = insertClient(db, { code: "XYZ" });
-    const invoice = save(undefined, { clientId: abc, issueDate: "2026-11-30" });
+  test("請求日の年月が変わったら振り直し、取引先を変えても番号は変わらない", () => {
+    const a = insertClient(db, { name: "A社" });
+    const b = insertClient(db, { name: "B社" });
+    const invoice = save(undefined, { clientId: a, issueDate: "2026-11-30" });
 
     expect(
-      save(invoice.id, { clientId: abc, issueDate: "2026-12-01" })
-        .invoiceNumber,
-    ).toBe("INV-ABC-202612-001");
+      save(invoice.id, { clientId: a, issueDate: "2026-12-01" }).invoiceNumber,
+    ).toBe("INV-202612-001");
     expect(
-      save(invoice.id, { clientId: xyz, issueDate: "2026-12-01" })
-        .invoiceNumber,
-    ).toBe("INV-XYZ-202612-001");
+      save(invoice.id, { clientId: b, issueDate: "2026-12-01" }).invoiceNumber,
+    ).toBe("INV-202612-001");
     expect(
-      save(invoice.id, { clientId: null, issueDate: "2026-12-01" })
-        .invoiceNumber,
+      save(invoice.id, { clientId: b, issueDate: null }).invoiceNumber,
     ).toBeNull();
   });
 });

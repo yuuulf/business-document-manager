@@ -33,7 +33,6 @@ const owner: InvoiceSnapshot["owner"] = {
 };
 
 const client: InvoiceSnapshot["client"] = {
-  code: "ABC",
   name: "サンプル産業株式会社",
   department: null,
   contactName: null,
@@ -43,8 +42,8 @@ const client: InvoiceSnapshot["client"] = {
 
 test("右上は請求日と請求書番号の2行（コロンは全角）", () => {
   expect(
-    metaLines({ issueDate: "2026-11-30", invoiceNumber: "INV-ABC-202611-001" }),
-  ).toEqual(["請求日：2026年11月30日", "請求書番号：INV-ABC-202611-001"]);
+    metaLines({ issueDate: "2026-11-30", invoiceNumber: "INV-202611-001" }),
+  ).toEqual(["請求日：2026年11月30日", "請求書番号：INV-202611-001"]);
 });
 
 test("日付は yyyy年MM月dd日（月日は0埋め）", () => {

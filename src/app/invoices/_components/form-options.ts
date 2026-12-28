@@ -12,10 +12,9 @@ export function loadFormOptions(db: Db): {
 } {
   return {
     clients: listClients(db, { archived: false }).map(
-      ({ id, name, code, paymentTermType, paymentTermDay, rounding }) => ({
+      ({ id, name, paymentTermType, paymentTermDay, rounding }) => ({
         id,
         name,
-        code,
         paymentTermType,
         paymentTermDay,
         rounding,

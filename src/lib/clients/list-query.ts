@@ -9,12 +9,7 @@ import {
   type SortState,
 } from "@/lib/list-query";
 
-export const clientSortKeys = [
-  "code",
-  "name",
-  "department",
-  "contactName",
-] as const;
+export const clientSortKeys = ["name", "department", "contactName"] as const;
 export type ClientSortKey = (typeof clientSortKeys)[number];
 
 export type ClientListQuery = {
@@ -30,16 +25,15 @@ export function parseClientListQuery(params: SearchParams): ClientListQuery {
   };
 }
 
-/** キーワード（取引先コード・会社名・部署・担当者名）で絞り込み、並べ替える */
+/** キーワード（会社名・部署・担当者名）で絞り込み、並べ替える */
 export function applyClientListQuery(
   rows: readonly Client[],
   { sort, keyword }: ClientListQuery,
 ): Client[] {
   const filtered = rows.filter((c) =>
-    matchesKeyword([c.code, c.name, c.department, c.contactName], keyword),
+    matchesKeyword([c.name, c.department, c.contactName], keyword),
   );
   return sortRows(filtered, sort, {
-    code: (c) => c.code,
     name: (c) => c.name,
     department: (c) => c.department,
     contactName: (c) => c.contactName,

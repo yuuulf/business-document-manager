@@ -83,9 +83,9 @@ export type Renumbered = {
 function renumberIfNeeded(
   tx: DbOrTx,
   invoiceId: number,
-  snapshot: Pick<InvoiceSnapshot, "invoiceNumber" | "issueDate" | "client">,
+  snapshot: Pick<InvoiceSnapshot, "invoiceNumber" | "issueDate">,
 ): Renumbered | null {
-  const prefix = invoiceNumberPrefix(snapshot.client.code, snapshot.issueDate);
+  const prefix = invoiceNumberPrefix(snapshot.issueDate);
   const taken = ledgerNumbersWithPrefix(tx, prefix);
   const expected = nextInvoiceNumber(prefix, taken);
   const current = snapshot.invoiceNumber;
@@ -95,7 +95,7 @@ function renumberIfNeeded(
     .set({ invoiceNumber: expected, updatedAt: new Date() })
     .where(eq(invoices.id, invoiceId))
     .run();
-  // 先頭が違う（取引先コードや請求日の年月と合わない）番号は、連番の前後を比べられないため「それ以外」
+  // 先頭が違う（請求日の年月と合わない）番号は、連番の前後を比べられないため「それ以外」
   const reason = taken.includes(current)
     ? "duplicate"
     : current.startsWith(prefix) && current > expected

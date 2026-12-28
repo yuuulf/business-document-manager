@@ -51,7 +51,7 @@ async function ClientList({
         key={filterKey}
         basePath="/clients"
         keyword={query.keyword}
-        keywordHint="コード・会社名・部署・担当者名"
+        keywordHint="会社名・部署・担当者名"
         keep={{
           [LIST_PARAM.view]: archived ? "archived" : undefined,
           [LIST_PARAM.sort]: query.sort?.key,

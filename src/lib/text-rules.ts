@@ -21,10 +21,3 @@ function toHalfWidth(value: string): string {
 export function digitsOnly(value: string): string {
   return toHalfWidth(value).replace(/\D/g, "");
 }
-
-/** 入力制限: 英大文字・数字だけを残す（小文字は大文字に、全角は半角にする） */
-export function upperAlphanumericOnly(value: string): string {
-  return toHalfWidth(value)
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "");
-}

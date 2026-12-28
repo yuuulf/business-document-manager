@@ -7,7 +7,6 @@ import { ClientForm } from "./client-form";
 const client: Client = {
   id: 7,
   name: "サンプル産業株式会社",
-  code: "A1B",
   department: "経理部",
   contactName: "山田 花子",
   paymentTermType: "next_month_day",
@@ -39,9 +38,6 @@ test("編集では登録済みの内容が入っている", () => {
   expect(screen.getByRole("textbox", { name: /会社名/ })).toHaveValue(
     "サンプル産業株式会社",
   );
-  expect(screen.getByRole("textbox", { name: /取引先コード/ })).toHaveValue(
-    "A1B",
-  );
   expect(screen.getByRole("textbox", { name: "部署" })).toHaveValue("経理部");
   expect(screen.getByRole("radio", { name: "翌月 N 日" })).toBeChecked();
   expect(screen.getByRole("textbox", { name: "翌月 N 日の N" })).toHaveValue(
@@ -53,10 +49,9 @@ test("編集では登録済みの内容が入っている", () => {
 
 test("送信すると入力内容をアクションに渡し、返ってきたエラーを表示する", async () => {
   const action = vi.fn(async (_state: unknown, formData: FormData) => ({
-    errors: { code: "この取引先コードは既に使われています" },
+    errors: { name: "保存できませんでした" },
     values: {
       name: String(formData.get("name")),
-      code: String(formData.get("code")),
       department: "",
       contactName: "",
       paymentTermType: "next_month_end",
@@ -71,29 +66,15 @@ test("送信すると入力内容をアクションに渡し、返ってきた�
     screen.getByRole("textbox", { name: /会社名/ }),
     "テスト商事",
   );
-  await userEvent.type(
-    screen.getByRole("textbox", { name: /取引先コード/ }),
-    "ABC",
-  );
   await userEvent.click(screen.getByRole("button", { name: "作成" }));
 
   const formData = action.mock.calls[0][1];
   expect(formData.get("name")).toBe("テスト商事");
-  expect(formData.get("code")).toBe("ABC");
   expect(formData.get("paymentTermType")).toBe("next_month_end");
-  expect(
-    await screen.findByText("この取引先コードは既に使われています"),
-  ).toBeInTheDocument();
-  expect(screen.getByRole("textbox", { name: /取引先コード/ })).toHaveValue(
-    "ABC",
+  expect(await screen.findByText("保存できませんでした")).toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: /会社名/ })).toHaveValue(
+    "テスト商事",
   );
-});
-
-test("取引先コードは英大文字・数字の3桁まで入力でき、小文字は大文字にする", async () => {
-  render(<ClientForm action={vi.fn()} mode="create" />);
-  const code = screen.getByRole("textbox", { name: /取引先コード/ });
-  await userEvent.type(code, "a-1bc");
-  expect(code).toHaveValue("A1B");
 });
 
 test("翌月N日のNは数字2桁まで", async () => {
@@ -117,13 +98,6 @@ test("文字数の上限を超えても入力でき、フォーカスアウト�
   await userEvent.click(name);
   await userEvent.tab();
   expect(name).toHaveAccessibleDescription("会社名を入力してください");
-
-  const code = screen.getByRole("textbox", { name: /取引先コード/ });
-  await userEvent.type(code, "AB");
-  await userEvent.tab();
-  expect(code).toHaveAccessibleDescription(
-    "英大文字・数字の3桁（例: ABC、A1B） 取引先コードは英大文字・数字の3桁で入力してください",
-  );
 });
 
 test("一覧の条件（back）を持ち、キャンセルでその条件の一覧に戻る", () => {

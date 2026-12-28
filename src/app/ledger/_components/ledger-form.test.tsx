@@ -6,7 +6,7 @@ import { LedgerForm } from "./ledger-form";
 
 const entry: LedgerDetail = {
   id: 3,
-  invoiceNumber: "INV-ABC-202611-001",
+  invoiceNumber: "INV-202611-001",
   clientName: "サンプル産業株式会社",
   subject: "Webサイト保守・改修",
   issueDate: "2026-11-30",
@@ -44,7 +44,7 @@ test("確定した内容は表示だけで、入力欄にしない", () => {
     "確定日",
   ]);
   for (const text of [
-    "INV-ABC-202611-001",
+    "INV-202611-001",
     "サンプル産業株式会社",
     "やまだデザイン（山田 太郎）",
     "Webサイト保守・改修",

@@ -5,7 +5,6 @@ function form(overrides: Record<string, string> = {}) {
   const fd = new FormData();
   const base: Record<string, string> = {
     name: "サンプル産業株式会社",
-    code: "ABC",
     department: "",
     contactName: "",
     paymentTermType: "next_month_end",
@@ -25,7 +24,6 @@ describe("parseClientForm", () => {
       ok: true,
       data: {
         name: "サンプル産業株式会社",
-        code: "ABC",
         department: null,
         contactName: null,
         paymentTermType: "next_month_end",
@@ -46,33 +44,15 @@ describe("parseClientForm", () => {
     });
   });
 
-  test("会社名と取引先コードは必須", () => {
-    const result = parseClientForm(form({ name: "", code: "" }));
+  test("会社名は必須", () => {
+    const result = parseClientForm(form({ name: "" }));
     expect(result).toMatchObject({
       ok: false,
       errors: {
         name: "会社名を入力してください",
-        code: "取引先コードを入力してください",
       },
     });
   });
-
-  test.each(["ABC", "123", "A1B"])(
-    "取引先コード %s は英大文字・数字の3桁なので有効",
-    (code) => {
-      expect(parseClientForm(form({ code })).ok).toBe(true);
-    },
-  );
-
-  test.each(["abc", "AB", "ABCD", "A-B", "ＡＢＣ"])(
-    "取引先コード %s は無効",
-    (code) => {
-      expect(parseClientForm(form({ code }))).toMatchObject({
-        ok: false,
-        errors: { code: "取引先コードは英大文字・数字の3桁で入力してください" },
-      });
-    },
-  );
 
   test("翌月N日では N が必須", () => {
     expect(

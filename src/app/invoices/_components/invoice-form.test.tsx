@@ -8,7 +8,6 @@ const clients: ClientOption[] = [
   {
     id: 1,
     name: "サンプル産業株式会社",
-    code: "ABC",
     paymentTermType: "next_month_end",
     paymentTermDay: null,
     rounding: "floor",
@@ -16,7 +15,6 @@ const clients: ClientOption[] = [
   {
     id: 2,
     name: "テスト商事",
-    code: "T01",
     paymentTermType: "next_month_day",
     paymentTermDay: 10,
     rounding: "ceil",
@@ -76,18 +74,14 @@ describe("作成", () => {
     );
   });
 
-  test("取引先の選択肢は「コード 会社名」", () => {
+  test("取引先の選択肢は会社名", () => {
     renderNew();
     const select = screen.getByRole("combobox", { name: /取引先/ });
     expect(
       within(select)
         .getAllByRole("option")
         .map((o) => o.textContent),
-    ).toEqual([
-      "選択してください",
-      "ABC サンプル産業株式会社",
-      "T01 テスト商事",
-    ]);
+    ).toEqual(["選択してください", "サンプル産業株式会社", "テスト商事"]);
   });
 });
 
@@ -482,7 +476,7 @@ test("編集では保存済みの内容と請求書番号を表示する", () =>
     id: 5,
     clientId: 1,
     ownerId: 9,
-    invoiceNumber: "INV-ABC-202611-001",
+    invoiceNumber: "INV-202611-001",
     issueDate: "2026-11-30",
     subject: "Webサイト保守・改修",
     periodType: "month",
@@ -518,7 +512,7 @@ test("編集では保存済みの内容と請求書番号を表示する", () =>
       mode="edit"
     />,
   );
-  expect(screen.getByText("INV-ABC-202611-001")).toBeInTheDocument();
+  expect(screen.getByText("INV-202611-001")).toBeInTheDocument();
   expect(screen.getByLabelText(/請求日/)).toHaveValue("2026-11-30");
   expect(screen.getByLabelText("対象月")).toHaveValue("2026-11");
   expect(dueDate()).toHaveValue("2027-01-05");

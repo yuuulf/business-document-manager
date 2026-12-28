@@ -25,7 +25,7 @@ import {
   validateClientField,
   type ClientFormValues,
 } from "@/lib/clients/validation";
-import { digitsOnly, upperAlphanumericOnly } from "@/lib/text-rules";
+import { digitsOnly } from "@/lib/text-rules";
 import type { ClientFormState } from "../actions";
 
 type Action = (
@@ -36,7 +36,6 @@ type Action = (
 /** 作成時の初期値（spec.md 5） */
 const newClientValues: ClientFormValues = {
   name: "",
-  code: "",
   department: "",
   contactName: "",
   paymentTermType: "next_month_end",
@@ -48,7 +47,6 @@ const newClientValues: ClientFormValues = {
 function valuesOf(client: Client): ClientFormValues {
   return {
     name: client.name,
-    code: client.code,
     department: client.department ?? "",
     contactName: client.contactName ?? "",
     paymentTermType: client.paymentTermType,
@@ -94,16 +92,6 @@ export function ClientForm({
         required
         defaultValue={values.name}
         error={errors.name}
-      />
-      <TextField
-        label="取引先コード"
-        name="code"
-        required
-        inputFilter={(v) => upperAlphanumericOnly(v).slice(0, 3)}
-        hint="英大文字・数字の3桁（例: ABC、A1B）"
-        defaultValue={values.code}
-        error={errors.code}
-        className="w-24"
       />
       <TextField
         label="部署"

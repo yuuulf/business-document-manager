@@ -37,7 +37,6 @@ export type RoundingMode = (typeof roundingModes)[number];
 export const clients = sqliteTable("clients", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   name: text("name").notNull(),
-  code: text("code").notNull().unique(),
   department: text("department"),
   contactName: text("contact_name"),
   paymentTermType: text("payment_term_type", { enum: paymentTermTypes })

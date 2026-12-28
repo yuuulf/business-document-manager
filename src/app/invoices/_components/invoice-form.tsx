@@ -55,7 +55,7 @@ type Action = (
 
 export type ClientOption = Pick<
   Client,
-  "id" | "name" | "code" | "paymentTermType" | "paymentTermDay" | "rounding"
+  "id" | "name" | "paymentTermType" | "paymentTermDay" | "rounding"
 >;
 export type OwnerOption = { id: number; label: string };
 
@@ -293,7 +293,7 @@ function InvoiceFields({
               {invoiceNumber ?? <span className="text-zinc-500">未採番</span>}
             </p>
             <p className="mt-1 text-sm text-zinc-500">
-              取引先と請求日を入力して保存すると採番されます。取引先か請求日の年月を変えると振り直します。
+              請求日を入力して保存すると採番されます。請求日の年月を変えると振り直します。
             </p>
           </div>
           <SelectField
@@ -307,7 +307,7 @@ function InvoiceFields({
             error={errors.clientId}
             options={clients.map((c) => ({
               value: String(c.id),
-              label: `${c.code} ${c.name}`,
+              label: c.name,
             }))}
           />
           <SelectField

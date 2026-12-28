@@ -19,7 +19,7 @@ vi.mock("../actions", () => ({
 
 const entry = {
   id: 3,
-  invoiceNumber: "INV-ABC-202611-001",
+  invoiceNumber: "INV-202611-001",
   clientName: "サンプル産業株式会社",
   subject: "Webサイト保守・改修",
   issueDate: "2026-11-30",
@@ -35,7 +35,7 @@ test("請求書番号・取引先・件名・請求日・合計・状態を表�
   render(<LedgerTable view={view} entries={[entry]} />);
   const row = screen.getAllByRole("row")[1];
   for (const text of [
-    "INV-ABC-202611-001",
+    "INV-202611-001",
     "サンプル産業株式会社",
     "Webサイト保守・改修",
     "2026-11-30",
@@ -91,7 +91,7 @@ test("編集アイコンの右にメニューがあり、PDF出力はメニュ�
   await userEvent.click(menu);
   const pdf = screen.getByRole("menuitem", { name: "PDF出力" });
   expect(pdf).toHaveAttribute("href", "/ledger/3/pdf");
-  expect(pdf).toHaveAttribute("download", "請求書_INV-ABC-202611-001.pdf");
+  expect(pdf).toHaveAttribute("download", "請求書_INV-202611-001.pdf");
 });
 
 test("備考がある行だけ備考の列にアイコンを出す（spec.md 7.6）", () => {
@@ -99,7 +99,7 @@ test("備考がある行だけ備考の列にアイコンを出す（spec.md 7.6
     <LedgerTable
       view={view}
       entries={[
-        { ...entry, id: 2, memo: "取り消し。INV-ABC-202611-002 で再発行" },
+        { ...entry, id: 2, memo: "取り消し。INV-202611-002 で再発行" },
         { ...entry, id: 1 },
       ]}
     />,
@@ -109,9 +109,9 @@ test("備考がある行だけ備考の列にアイコンを出す（spec.md 7.6
   ).toBeInTheDocument();
   const [withMemo, withoutMemo] = screen.getAllByRole("row").slice(1);
   expect(
-    within(withMemo).getByText("備考: 取り消し。INV-ABC-202611-002 で再発行")
+    within(withMemo).getByText("備考: 取り消し。INV-202611-002 で再発行")
       .parentElement,
-  ).toHaveAttribute("title", "取り消し。INV-ABC-202611-002 で再発行");
+  ).toHaveAttribute("title", "取り消し。INV-202611-002 で再発行");
   expect(within(withoutMemo).queryByText(/^備考:/)).not.toBeInTheDocument();
 });
 
@@ -164,7 +164,7 @@ test("メニューに PDF出力・請求書にコピー・削除があり、削�
 
   await userEvent.click(screen.getByRole("menuitem", { name: "削除" }));
   const dialog = await screen.findByRole("dialog", { name: "台帳の削除" });
-  expect(dialog).toHaveTextContent("INV-ABC-202611-001");
+  expect(dialog).toHaveTextContent("INV-202611-001");
   expect(within(dialog).getByRole("button", { name: "削除" })).toBeDisabled();
 });
 

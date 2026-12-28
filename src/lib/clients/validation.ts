@@ -11,7 +11,6 @@ import { exceeds, maxLengthMessage } from "@/lib/text-rules";
 
 export type ClientInput = {
   name: string;
-  code: string;
   department: string | null;
   contactName: string | null;
   paymentTermType: PaymentTermType;
@@ -26,8 +25,6 @@ export type ClientFormErrors = Partial<Record<keyof ClientInput, string>>;
 export type ClientParseResult =
   | { ok: true; data: ClientInput; values: ClientFormValues }
   | { ok: false; errors: ClientFormErrors; values: ClientFormValues };
-
-export const CLIENT_CODE_PATTERN = /^[A-Z0-9]{3}$/;
 
 /** 文字数の上限（spec.md 5.1） */
 export const CLIENT_MAX_LENGTHS = {
@@ -51,11 +48,6 @@ export function validateClientField(
     case "name":
       if (!value) return "会社名を入力してください";
       break;
-    case "code":
-      if (!value) return "取引先コードを入力してください";
-      if (!CLIENT_CODE_PATTERN.test(value))
-        return "取引先コードは英大文字・数字の3桁で入力してください";
-      return undefined;
     case "department":
     case "contactName":
       break;
@@ -92,7 +84,6 @@ export function validateClientField(
 export function readClientValues(formData: FormData): ClientFormValues {
   return {
     name: text(formData, "name"),
-    code: text(formData, "code"),
     department: text(formData, "department"),
     contactName: text(formData, "contactName"),
     paymentTermType: text(formData, "paymentTermType"),
@@ -126,7 +117,6 @@ export function parseClientForm(formData: FormData): ClientParseResult {
     values,
     data: {
       name: values.name,
-      code: values.code,
       department: values.department || null,
       contactName: values.contactName || null,
       paymentTermType,

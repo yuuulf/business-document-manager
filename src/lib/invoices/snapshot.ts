@@ -23,7 +23,7 @@ export type InvoiceSnapshot = {
   ownerId: number;
   client: Pick<
     Client,
-    "code" | "name" | "department" | "contactName" | "feeBearer" | "rounding"
+    "name" | "department" | "contactName" | "feeBearer" | "rounding"
   >;
   owner: Pick<
     Owner,
@@ -191,7 +191,6 @@ export function buildSnapshot(
     clientId: client.id,
     ownerId: owner.id,
     client: {
-      code: client.code,
       name: client.name,
       department: client.department,
       contactName: client.contactName,
